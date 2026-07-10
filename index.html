@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>棱镜 Prism — 一个决定，折射出无限可能</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Manrope:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 全局色彩底色层 -->
+<div class="color-wash"></div>
+<div class="color-wash-2"></div>
+<div class="grain"></div>
+
+<!-- 顶部进度条 -->
+<div class="progress" id="progress"></div>
+
+<!-- Demo 模式切换条 -->
+<div class="demo-bar" id="demoBar">
+  <div class="demo-bar-inner">
+    <span class="demo-bar-tag">演示版</span>
+    <span class="demo-bar-text" id="demoBarText">体验模式 · 预设数据，无需配置即可使用</span>
+    <button class="demo-bar-switch" id="demoModeSwitch">切换到正式模式</button>
+  </div>
+</div>
+
+<!-- 顶部品牌条（非输入页显示） -->
+<header class="topbar" id="topbar">
+  <div class="brand" id="brandHome">
+    <span class="brand-cn">棱镜</span>
+    <span class="brand-en">Prism</span>
+  </div>
+  <div class="topbar-right">
+    <span class="decision-tag" id="decisionTag"></span>
+    <span class="restart" id="restartBtn">重新开始</span>
+  </div>
+</header>
+
+<!-- ============ 模型配置面板 ============ -->
+<div class="config-entry" id="configEntry" title="模型设置">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+  </svg>
+</div>
+
+<div class="config-overlay" id="configOverlay">
+  <div class="config-panel" id="configPanel">
+    <div class="config-head">
+      <div>
+        <div class="config-eyebrow">SETTINGS</div>
+        <h3 class="config-title">模型配置</h3>
+      </div>
+      <span class="config-close" id="configClose">✕</span>
+    </div>
+    <p class="config-desc">配置自定义 AI 接口。所有设置仅保存在本地浏览器，不会上传。部署到 Netlify 时，这些值会作为环境变量传给 Serverless Functions。</p>
+
+    <div class="config-form">
+      <div class="config-row">
+        <label class="config-label">接口格式</label>
+        <div class="config-segment" id="formatSeg">
+          <button class="seg-btn active" data-format="openai">OpenAI</button>
+          <button class="seg-btn" data-format="anthropic">Anthropic</button>
+        </div>
+      </div>
+
+      <div class="config-row">
+        <label class="config-label">Base URL</label>
+        <input type="text" class="config-input" id="cfgBase" placeholder="https://api.example.com">
+        <span class="config-hint">API 根地址，不含路径</span>
+      </div>
+
+      <div class="config-row">
+        <label class="config-label">API Path</label>
+        <input type="text" class="config-input" id="cfgPath" placeholder="/v1/chat/completions">
+        <span class="config-hint">留空则用默认：OpenAI 为 /v1/chat/completions，Anthropic 为 /v1/messages</span>
+      </div>
+
+      <div class="config-row">
+        <label class="config-label">API Key</label>
+        <input type="password" class="config-input" id="cfgKey" placeholder="sk-...">
+        <span class="config-hint">仅本地保存，不会出现在前端代码</span>
+      </div>
+
+      <div class="config-row">
+        <label class="config-label">模型名</label>
+        <input type="text" class="config-input" id="cfgModel" placeholder="gpt-4o-mini">
+      </div>
+
+      <div class="config-row config-row-inline">
+        <label class="config-checkbox-wrap">
+          <input type="checkbox" id="cfgCot">
+          <span class="config-checkbox-mark"></span>
+          <span class="config-checkbox-text">CoT 模型（剥离推理内容，只取最终回答）</span>
+        </label>
+      </div>
+
+      <div class="config-divider"></div>
+
+      <div class="config-row config-row-inline">
+        <label class="config-checkbox-wrap">
+          <input type="checkbox" id="cfgWebSearch">
+          <span class="config-checkbox-mark"></span>
+          <span class="config-checkbox-text">启用联网搜索（让 AI 能看到实时新闻/信息）</span>
+        </label>
+      </div>
+      <div class="config-row">
+        <label class="config-label">Tavily API Key（可选）</label>
+        <input type="password" class="config-input" id="cfgTavilyKey" placeholder="tvly-...">
+        <span class="config-hint">通用搜索方案。留空则仅依赖模型自带的联网能力（如智谱/月之暗面支持 web_search 参数）。Tavily 免费 1000 次/月，tavily.com 注册</span>
+      </div>
+    </div>
+
+    <div class="config-actions">
+      <button class="btn-secondary" id="cfgReset">恢复默认</button>
+      <button class="btn-primary" id="cfgSave"><span>保存配置</span></button>
+    </div>
+    <div class="config-status" id="cfgStatus"></div>
+  </div>
+</div>
+
+<!-- ============ 视图 1：输入页 ============ -->
+<section class="view view-input active" id="view-input">
+  <div class="prism-bg" id="prismBg"></div>
+  <div class="input-wrap">
+    <div class="eyebrow"><span class="eyebrow-line"></span>PRISM · 决策折射</div>
+    <h1 class="input-title">写下你正在<br><em>纠结</em>的决定</h1>
+    <p class="input-sub">棱镜不替你做选择。它把你的决定如一束光般拆解，折射出多条平行时间线，让你提前活一遍每种可能。</p>
+
+    <div class="input-box">
+      <div class="decision-readonly" id="decisionInput">从下方预设场景中选择一个开始</div>
+      <div class="input-foot">
+        <span class="char-count" id="charCount">体验版仅支持预设场景</span>
+        <button class="btn-primary" id="startBtn" disabled>
+          <span>开始拆解</span>
+          <span class="btn-arrow">→</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="examples">
+      <span class="examples-label">选择一个预设场景</span>
+      <button class="example-chip" data-text="要不要辞职创业" data-bg="30岁，男，在某互联网大厂做产品经理5年。考虑做AI方向创业，有合伙人。可支配资金约80万，单身，父母健康。">要不要辞职创业</button>
+      <button class="example-chip" data-text="要不要离开北京回老家" data-bg="28岁，女，在北京做设计师3年。老家在二线城市，回老家可进体制内。有男友在北京，父母希望她回去。">要不要离开北京回老家</button>
+      <button class="example-chip" data-text="要不要和对方分手" data-bg="26岁，女，和男友在一起4年。近期矛盾增多，主要在消费观和未来规划上。男友想结婚，她犹豫。">要不要和对方分手</button>
+    </div>
+
+    <div class="philosophy">
+      <span class="philosophy-dot"></span>
+      AI 全程不做价值判断，只负责展开可能性。决策权始终在你手中。
+    </div>
+  </div>
+</section>
+
+<!-- ============ 视图：信息收集（AI 询问 + 档案选择） ============ -->
+<section class="view view-ask" id="view-ask">
+  <div class="ask-wrap">
+    <div class="ask-decision">「<span id="askDecisionText"></span>」</div>
+    <div class="eyebrow"><span class="eyebrow-line"></span>UNDERSTANDING YOU · 了解你</div>
+    <h2 class="ask-title" id="askIntro">正在思考需要了解你什么…</h2>
+
+    <!-- AI 返回的问题列表 -->
+    <div class="ask-questions" id="askQuestions"></div>
+
+    <!-- 自由补充输入框（不受 AI 问题约束） -->
+    <div class="ask-supplement" id="askSupplement" style="display:none">
+      <div class="ask-supplement-label">还想补充什么？（可选）</div>
+      <textarea class="ask-supplement-input" id="askSupplementInput" rows="3" maxlength="500"
+        placeholder="任何你觉得对折射这个决定有用的信息，AI 会一并参考…"></textarea>
+    </div>
+
+    <!-- 已保存档案快速选择 -->
+    <div class="ask-profiles" id="askProfiles">
+      <div class="ask-profiles-label">从已保存的身份中快速选择</div>
+      <div class="ask-profiles-list" id="askProfilesList"></div>
+    </div>
+
+    <div class="ask-actions">
+      <button class="btn-secondary" id="askSkip">跳过，直接折射</button>
+      <button class="btn-primary" id="askStart"><span>开始折射</span><span class="btn-arrow">→</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- 保存/更新档案浮层（放在 view 外部，避免父级 transform 导致 fixed 失效） -->
+<div class="add-branch-overlay" id="saveProfileOverlay">
+  <div class="add-branch-panel">
+    <div class="add-branch-head">
+      <div>
+        <div class="config-eyebrow">SAVE PROFILE</div>
+        <h3 class="add-branch-title">保存这份身份</h3>
+      </div>
+      <span class="config-close" id="saveProfileClose">✕</span>
+    </div>
+    <p class="config-desc">下次折射时可以直接选用，不用重新填写。给这份身份起个名字。</p>
+    <div class="config-form">
+      <div class="config-row">
+        <label class="config-label">名称</label>
+        <input type="text" class="config-input" id="saveProfileName" maxlength="20" placeholder="如：30岁产品经理">
+      </div>
+    </div>
+    <div class="config-actions">
+      <button class="btn-secondary" id="saveProfileCancel">不保存</button>
+      <button class="btn-primary" id="saveProfileConfirm"><span>保存</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 视图 2：加载页 ============ -->
+<section class="view view-loading" id="view-loading">
+  <div class="loading-prism" id="loadingPrism"></div>
+  <div class="loading-text">
+    <div class="loading-eyebrow">REFRACTING</div>
+    <h2 class="loading-title">棱镜正在折射你的决定</h2>
+    <p class="loading-sub" id="loadingSub">一束白光，正在分裂成多条平行的可能…</p>
+    <div class="loading-dots"><span></span><span></span><span></span></div>
+  </div>
+</section>
+
+<!-- ============ 视图 3：决策树主页 ============ -->
+<section class="view view-tree" id="view-tree">
+  <div class="tree-header">
+    <div class="eyebrow"><span class="eyebrow-line"></span>DECISION TREE · 决策树</div>
+    <h2 class="tree-title">你的决定，折射出 <em id="branchCount">3</em> 条路径</h2>
+    <p class="tree-sub">点击任意分支节点，进入那条平行时间线。</p>
+  </div>
+
+  <div class="tree-canvas" id="treeCanvas">
+    <!-- SVG 决策树由 app.js 动态生成 -->
+  </div>
+
+  <div class="tree-legend" id="treeLegend"></div>
+
+  <div class="tree-actions">
+    <button class="btn-secondary" id="addBranchBtn">
+      <span class="add-plus">+</span>
+      <span>添加自己的分支</span>
+    </button>
+    <button class="btn-primary" id="summaryBtn">
+      <span>查看总览</span>
+      <span class="btn-arrow">→</span>
+    </button>
+  </div>
+
+  <!-- 自定义分支输入浮层 -->
+  <div class="add-branch-overlay" id="addBranchOverlay">
+    <div class="add-branch-panel">
+      <div class="add-branch-head">
+        <div class="config-eyebrow">CUSTOM BRANCH</div>
+        <h3 class="add-branch-title">添加你自己的分支</h3>
+        <span class="config-close" id="addBranchClose">✕</span>
+      </div>
+      <p class="config-desc">如果 AI 漏掉了你想考虑的方向，可以自己加一条。棱镜会同样为你折射它的平行时间线。</p>
+      <div class="config-form">
+        <div class="config-row">
+          <label class="config-label">分支名</label>
+          <input type="text" class="config-input" id="customBranchName" maxlength="12" placeholder="2-6 字，如：出国读书">
+        </div>
+        <div class="config-row">
+          <label class="config-label">一句话描述</label>
+          <input type="text" class="config-input" id="customBranchDesc" maxlength="30" placeholder="这条路径的本质是什么">
+        </div>
+      </div>
+      <div class="config-actions">
+        <button class="btn-secondary" id="customBranchCancel">取消</button>
+        <button class="btn-primary" id="customBranchAdd" disabled><span>添加并折射</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 自定义视角输入浮层（放在 view 外部，避免父级 display:none 导致无法显示） -->
+<div class="add-branch-overlay" id="addPerspOverlay">
+  <div class="add-branch-panel">
+    <div class="add-branch-head">
+      <div>
+        <div class="config-eyebrow">ADD PERSPECTIVE</div>
+        <h3 class="add-branch-title">添加一个视角</h3>
+      </div>
+      <span class="config-close" id="addPerspClose">✕</span>
+    </div>
+    <p class="config-desc">想从谁的角度看这条路径？输入一个角色，棱镜会模拟 TA 在最好、一般、最坏三种情况下的内心。</p>
+    <div class="config-form">
+      <div class="config-row">
+        <label class="config-label">角色</label>
+        <input type="text" class="config-input" id="addPerspName" maxlength="12" placeholder="如：伴侣 / 父母 / 合伙人 / 老板">
+      </div>
+    </div>
+    <div class="config-actions">
+      <button class="btn-secondary" id="addPerspCancel">取消</button>
+      <button class="btn-primary" id="addPerspAdd" disabled><span>模拟视角</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 视图 4：分支详情 ============ -->
+<section class="view view-detail" id="view-detail">
+  <div class="detail-back" id="detailBack">
+    <span class="back-arrow">←</span>
+    <span>回到决策树</span>
+  </div>
+
+  <div class="detail-content" id="detailContent">
+    <!-- 由 app.js 动态生成 -->
+  </div>
+</section>
+
+<!-- ============ 视图 5：汇总对比 ============ -->
+<section class="view view-summary" id="view-summary">
+  <div class="detail-back" id="summaryBack">
+    <span class="back-arrow">←</span>
+    <span>回到决策树</span>
+  </div>
+
+  <div class="summary-wrap">
+    <div class="eyebrow"><span class="eyebrow-line"></span>SUMMARY · 总览</div>
+    <h2 class="summary-title">两条<em>极端</em>的可能</h2>
+    <p class="summary-sub">这不是"对错"，只是可能性光谱的两端。最终怎么走，由你决定。</p>
+
+    <div class="compare-cards" id="compareCards">
+      <!-- 由 app.js 动态生成 -->
+    </div>
+
+    <div class="summary-footer">
+      <div class="philosophy">
+        <span class="philosophy-dot"></span>
+        棱镜只是一面镜子，帮你看见自己看不见的角度。
+      </div>
+      <button class="btn-primary" id="restartBtn2">
+        <span>折射下一个决定</span>
+        <span class="btn-arrow">→</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<script src="mock.js"></script>
+<script src="ai.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
