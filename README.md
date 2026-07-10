@@ -6,7 +6,7 @@
 
 ## 在线体验
 
-部署地址：待填入（Netlify 部署后替换）
+部署地址：prism-demo.albedox.cc.cd
 
 ## 核心功能
 
