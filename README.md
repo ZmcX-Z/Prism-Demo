@@ -6,7 +6,7 @@
 
 ## 在线体验
 
-部署地址：prism-demo.albedox.cc.cd
+部署地址：https://prism-demo.albedox.cc.cd
 
 ## 核心功能
 
